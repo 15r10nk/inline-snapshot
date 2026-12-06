@@ -1,4 +1,11 @@
 
+<a id='changelog-0.37.1'></a>
+# v0.37.1 — 2026-12-06
+
+## Fixed
+
+- Handle non-finite float and complex snapshots with executable representations. Use dirty-equals matchers for non-finite floats when installed, and `HasRepr` for complex values and as a fallback without dirty-equals.
+
 <a id='changelog-0.37.0'></a>
 # v0.37.0 — 2026-11-18
 
