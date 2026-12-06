@@ -1,4 +1,5 @@
 import datetime
+import math
 
 import dirty_equals
 from dirty_equals._utils import Omit
@@ -10,6 +11,18 @@ from inline_snapshot._core.plugin._spec import customize
 
 
 class InlineSnapshotDirtyEqualsPlugin:
+    @customize(tryfirst=True)
+    def non_finite_float_handler(self, value):
+        if type(value) is float:
+            if math.isnan(value):
+                return dirty_equals.IsFloatNan
+            if math.isinf(value):
+                return (
+                    dirty_equals.IsFloatInfPos
+                    if value > 0
+                    else dirty_equals.IsFloatInfNeg
+                )
+
     @customize(tryfirst=True)
     def dirty_equals_handler(self, value, builder: Builder):
 
