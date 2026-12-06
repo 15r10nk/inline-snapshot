@@ -544,3 +544,31 @@ def test_a():
             raises="UsageError: only one with context expression is allowed",
             reported_categories=set(),
         )
+
+
+def test_unmanaged_capture_is_not_compared_with_default():
+    Example("""\
+from inline_snapshot import snapshot_arg
+from inline_snapshot._core._unmanaged import declare_unmanaged
+
+
+@declare_unmanaged
+class Capture:
+    def __init__(self):
+        self.values = []
+
+    def __eq__(self, value):
+        self.values.append(value)
+        return True
+
+
+def check(expected=None):
+    assert snapshot_arg(expected) == "captured output"
+
+
+def test_capture():
+    capture = Capture()
+    check(capture)
+    assert capture.values
+    assert all(value == "captured output" for value in capture.values)
+""").run_inline()
