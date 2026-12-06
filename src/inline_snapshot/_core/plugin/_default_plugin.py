@@ -1,5 +1,6 @@
 import ast
 import datetime
+import math
 import sys
 from collections import Counter
 from collections import defaultdict
@@ -17,6 +18,8 @@ from typing import Any
 from typing import Dict
 from typing import NewType
 
+from inline_snapshot._core._code_repr import HasRepr
+from inline_snapshot._core._code_repr import real_repr
 from inline_snapshot._core._customize._builder import Builder
 from inline_snapshot._core._customize._custom_code import ImportFrom
 from inline_snapshot._core._customize._custom_undefined import CustomUndefined
@@ -30,6 +33,16 @@ from ._spec import customize
 
 
 class InlineSnapshotPlugin:
+    @customize
+    def non_finite_number_handler(self, value, builder: Builder):
+        if type(value) is float and not math.isfinite(value):
+            return builder.create_call(HasRepr, [float, real_repr(value)])
+
+        if type(value) is complex and not (
+            math.isfinite(value.real) and math.isfinite(value.imag)
+        ):
+            return builder.create_call(HasRepr, [complex, real_repr(value)])
+
     @customize
     def standard_handler(self, value, builder: Builder):
         if isinstance(value, list):
