@@ -288,7 +288,8 @@ class SnapshotArgReference:
 
         new_value = self._value._data.new_value
         is_default = (
-            not isinstance(new_value, CustomUndefined)
+            not isinstance(self._value._data.old_value, CustomUnmanaged)
+            and not isinstance(new_value, CustomUndefined)
             and self._default_value is not NoDefault
             and self._default_value is not ...
             and new_value._eval() == self._default_value
