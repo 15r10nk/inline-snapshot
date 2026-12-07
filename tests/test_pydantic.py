@@ -40,7 +40,9 @@ def test_pydantic():
 
     \
 """}),
-    ).run_inline(["--inline-snapshot=disable"], reported_categories=set())
+    ).run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
 
 
 def test_pydantic_field_repr():
@@ -68,7 +70,9 @@ class container(BaseModel):
 def test():
     assert container(a=1,b=5) == snapshot(container(a=1))
 """}),
-    ).run_inline(["--inline-snapshot=disable"], reported_categories=set())
+    ).run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
 
 
 def test_pydantic_default_value():

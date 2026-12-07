@@ -116,7 +116,9 @@ def test_a():
         ),
         returncode=1,
         outcomes={"passed": 1, "errors": 1},
-    ).run_pytest(["--inline-snapshot=disable"])
+    ).run_pytest(
+        ["--inline-snapshot=disable"]
+    )
 
 
 def test_compare_outsource():
@@ -829,7 +831,9 @@ def test_a():
 """,
         },
         outcomes={"passed": 1, "errors": 1},
-    ).change_code(lambda text: text.replace("snapshot(2)", "snapshot()")).run_pytest(
+    ).change_code(
+        lambda text: text.replace("snapshot(2)", "snapshot()")
+    ).run_pytest(
         ["--inline-snapshot=create"],
         returncode=1,
         changed_files={"tests/test_something.py": """\
@@ -874,7 +878,9 @@ def test_something():
         ),
         returncode=1,
         outcomes={"passed": 1, "errors": 1},
-    ).run_pytest(["--inline-snapshot=disable"])
+    ).run_pytest(
+        ["--inline-snapshot=disable"]
+    )
 
     Example("""
 from inline_snapshot import external
@@ -943,7 +949,9 @@ def test_a():
 """,
         },
         outcomes={"passed": 1, "errors": 1},
-    ).change_code(lambda text: text.replace("n=3", "n=5")).run_pytest(
+    ).change_code(
+        lambda text: text.replace("n=3", "n=5")
+    ).run_pytest(
         ["--inline-snapshot=fix"],
         report=snapshot("""\
 +--------------- uuid:e3e70682-c209-4cac-a29f-6fbed82c07cd.txt ----------------+
