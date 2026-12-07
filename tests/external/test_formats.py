@@ -172,7 +172,9 @@ def test_a():
 """,
             }
         ),
-    ).run_inline(["--inline-snapshot=disable"], reported_categories=set())
+    ).run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
 
 
 def test_json_format_with_non_ascii_symbols():
@@ -211,7 +213,9 @@ def test_a():
 """,
             }
         ),
-    ).run_inline(["--inline-snapshot=disable"], reported_categories=set())
+    ).run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
 
 
 def test_binary_format():

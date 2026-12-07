@@ -22,7 +22,9 @@ def test_a():
     assert [3,5,2] == n
     assert repr(n) == snapshot("Transformed(sorted, [2, 3, 5])")
 """}),
-    ).replace("[3,5,2]", "[3,6,2]").run_pytest(
+    ).replace(
+        "[3,5,2]", "[3,6,2]"
+    ).run_pytest(
         error=snapshot("""\
 >       assert [3,6,2] == n
 E       assert [3, 6, 2] == Transformed(sorted, [2, 3, 5], should_be=[2, 3, 6])

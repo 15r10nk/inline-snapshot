@@ -82,7 +82,9 @@ def test_a():
     assert Path(folder,"b.txt") == snapshot(Path("a/b.txt"))
     assert PurePath(folder,"b.txt") == snapshot(PurePath("a/b.txt"))
 """}),
-    ).replace('"a"', '"c"').run_inline(
+    ).replace(
+        '"a"', '"c"'
+    ).run_inline(
         ["--inline-snapshot=fix"],
         changed_files=snapshot({"tests/test_something.py": """\
 from pathlib import Path,PurePath
@@ -137,7 +139,9 @@ def test_thing():
     \
 """}),
         outcomes={"passed": 1, "errors": 1},
-    ).run_pytest(["--inline-snapshot=disable"]).run_pytest()
+    ).run_pytest(
+        ["--inline-snapshot=disable"]
+    ).run_pytest()
 
 
 def test_hasrepr_type():

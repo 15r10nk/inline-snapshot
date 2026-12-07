@@ -56,7 +56,9 @@ def test_number():
     assert {expression} == snapshot({expected})
     assert [{expression}] == snapshot([{expected}])
 """}),
-    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
+    ).run_inline().run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
 
 
 def test_non_finite_numbers_fresh_process():
@@ -90,4 +92,6 @@ def test_number():
     assert 1.5 == snapshot(1.5)
     assert 1 + 2j == snapshot((1 + 2j))
 """}),
-    ).run_pytest().run_pytest(["--inline-snapshot=disable"])
+    ).run_pytest().run_pytest(
+        ["--inline-snapshot=disable"]
+    )
