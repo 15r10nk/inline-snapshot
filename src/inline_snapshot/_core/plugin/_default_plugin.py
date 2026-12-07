@@ -78,9 +78,7 @@ class InlineSnapshotPlugin:
         if isinstance(value, (FunctionType, type)):
             if value is CodeType:
                 # delete when customize_repr is removed
-                return builder.create_code(
-                    "CodeType", imports=[ImportFrom("types", "CodeType")]
-                )
+                return builder.create_imported_name("types", "CodeType")
 
             for name, local_value in local_vars.items():
                 if local_value is value:

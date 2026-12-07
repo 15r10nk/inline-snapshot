@@ -5,7 +5,6 @@ import dirty_equals
 from dirty_equals._utils import Omit
 
 from inline_snapshot._core._customize._builder import Builder
-from inline_snapshot._core._customize._custom_code import ImportFrom
 from inline_snapshot._core._unmanaged import is_dirty_equal
 from inline_snapshot._core.plugin._spec import customize
 
@@ -29,10 +28,7 @@ class InlineSnapshotDirtyEqualsPlugin:
         if is_dirty_equal(value) and builder._build_new_value:
 
             if isinstance(value, type):
-                return builder.create_code(
-                    value.__name__,
-                    imports=[ImportFrom("dirty_equals", value.__name__)],
-                )
+                return builder.create_imported_name("dirty_equals", value.__name__)
             else:
 
                 args = [a for a in value._repr_args if a is not Omit]

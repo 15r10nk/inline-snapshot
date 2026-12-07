@@ -76,10 +76,10 @@ def test_number():
         changed_files=snapshot({"tests/test_something.py": """\
 from inline_snapshot import snapshot
 
+from inline_snapshot import HasRepr
 from dirty_equals import IsFloatInfNeg
 from dirty_equals import IsFloatInfPos
 from dirty_equals import IsFloatNan
-from inline_snapshot import HasRepr
 
 def test_number():
     assert float("nan") == snapshot(IsFloatNan)

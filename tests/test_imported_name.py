@@ -4,6 +4,51 @@ from inline_snapshot import Is
 from inline_snapshot.testing import Example
 
 
+@pytest.mark.parametrize("flag, original", [("create", ""), ("fix", "None")])
+@pytest.mark.parametrize(
+    "existing, value, expression, added",
+    [
+        (
+            "",
+            "type((lambda: None).__code__)",
+            "CodeType",
+            "from types import CodeType\n",
+        ),
+        (
+            "from types import CodeType as CT\n",
+            "type((lambda: None).__code__)",
+            "CT",
+            "",
+        ),
+        ("import types as t\n", "type((lambda: None).__code__)", "t.CodeType", ""),
+        ("", 'float("nan")', "IsFloatNan", "from dirty_equals import IsFloatNan\n"),
+        ("from dirty_equals import IsFloatNan as Nan\n", 'float("nan")', "Nan", ""),
+        ("import dirty_equals as de\n", 'float("nan")', "de.IsFloatNan", ""),
+    ],
+)
+def test_builtin_handlers_imported_name(
+    flag, original, existing, value, expression, added
+):
+    source = f"""\
+from inline_snapshot import snapshot
+{existing}
+def test_value():
+    assert {value} == snapshot({original})
+"""
+    expected = source.replace(f"snapshot({original})", f"snapshot({expression})")
+    if added:
+        expected = expected.replace(
+            "from inline_snapshot import snapshot\n",
+            "from inline_snapshot import snapshot\n\n" + added,
+        )
+    Example(source).run_inline(
+        [f"--inline-snapshot={flag}"],
+        changed_files={"tests/test_something.py": Is(expected)},
+    ).run_inline(changed_files={}).run_inline(
+        ["--inline-snapshot=disable"], reported_categories=set()
+    )
+
+
 @pytest.fixture
 def imported_name_files():
     return {
@@ -48,51 +93,91 @@ def get_value():
         ),
         (
             "from import_target.sub import Value as V\n",
-            {"style": "import"},
+            {"style": "import", "enforce": True},
             "import import_target.sub\n",
             "import_target.sub.Value",
         ),
         (
             "import import_target.sub as ps\n",
-            {"style": "import-from"},
+            {"style": "import-from", "enforce": True},
             "from import_target.sub import Value\n",
             "Value",
         ),
         (
             "import import_target.sub as ps\n",
-            {"import_as": "V"},
+            {"import_as": "V", "enforce": True},
             "from import_target.sub import Value as V\n",
             "V",
         ),
         (
             "from import_target.sub import Value as V\n",
-            {"style": "import", "import_as": "ps"},
+            {"style": "import", "import_as": "ps", "enforce": True},
             "import import_target.sub as ps\n",
             "ps.Value",
         ),
         (
             "from import_target.sub import Value as V\n",
+            {"style": "import-from", "import_as": "V", "enforce": True},
+            "",
+            "V",
+        ),
+        (
+            "import import_target.sub as ps\n",
+            {"style": "import", "import_as": "ps", "enforce": True},
+            "",
+            "ps.Value",
+        ),
+        (
+            "from import_target.sub import Value as V\n",
+            {"style": "import-from", "enforce": True},
+            "from import_target.sub import Value\n",
+            "Value",
+        ),
+        (
+            "import import_target.sub as ps\n",
+            {"style": "import", "enforce": True},
+            "import import_target.sub\n",
+            "import_target.sub.Value",
+        ),
+        (
+            "",
+            {"style": "import"},
+            "import import_target.sub\n",
+            "import_target.sub.Value",
+        ),
+        (
+            "",
+            {"style": "import", "import_as": "ps"},
+            "import import_target.sub as ps\n",
+            "ps.Value",
+        ),
+        (
+            "",
             {"style": "import-from", "import_as": "V"},
+            "from import_target.sub import Value as V\n",
+            "V",
+        ),
+        ("", {"import_as": "V"}, "from import_target.sub import Value as V\n", "V"),
+        ("from import_target.sub import Value as V\n", {"style": "import"}, "", "V"),
+        (
+            "from import_target.sub import Value as V\n",
+            {"style": "import", "import_as": "ps"},
             "",
             "V",
         ),
+        ("import import_target.sub as ps\n", {"style": "import-from"}, "", "ps.Value"),
+        ("import import_target.sub as ps\n", {"import_as": "V"}, "", "ps.Value"),
         (
             "import import_target.sub as ps\n",
-            {"style": "import", "import_as": "ps"},
+            {"style": "import", "import_as": "other", "enforce": False},
             "",
             "ps.Value",
         ),
         (
             "from import_target.sub import Value as V\n",
-            {"style": "import-from"},
+            {"enforce": True},
             "from import_target.sub import Value\n",
             "Value",
-        ),
-        (
-            "import import_target.sub as ps\n",
-            {"style": "import"},
-            "import import_target.sub\n",
-            "import_target.sub.Value",
         ),
     ],
 )

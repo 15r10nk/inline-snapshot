@@ -400,11 +400,19 @@ assignments are not treated as imports.
 
 Specify `style="import"` to request `import pandas` and the reference
 `pandas.DataFrame`, or `style="import-from"` to request `from pandas import DataFrame`
-and the reference `DataFrame`. Explicit options override automatic import reuse.
+and the reference `DataFrame`. These options apply when no matching import is
+visible; existing references are reused by default.
 With `style="import", import_as="pd"`, the helper requests `import pandas as pd`.
 With `style="import-from", import_as="DF"`, it requests
 `from pandas import DataFrame as DF`. If only `import_as` is specified, the alias
 applies to the imported name, using `import-from` style.
+
+Set `enforce=True` to require the selected style and alias even when a different
+matching import is visible. For example,
+`builder.create_imported_name("pandas", "DataFrame", style="import", import_as="pd", enforce=True)`
+requests `import pandas as pd` and generates `pd.DataFrame` even if `DataFrame`
+is already imported directly. With `enforce=False` (the default), that existing
+`DataFrame` reference would be reused.
 
 Requested imports that already exist are not duplicated. If the required binding
 is occupied by a different value, the helper raises `UsageError`; choose another

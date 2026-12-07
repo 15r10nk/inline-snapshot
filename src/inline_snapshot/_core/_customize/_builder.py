@@ -260,20 +260,22 @@ customized_representation={result!r}
         *,
         style: Literal["import", "import-from"] | None = None,
         import_as: str | None = None,
+        enforce: bool = False,
     ) -> Custom:
         """Reference a module member, reusing imports visible at the snapshot.
 
-        Existing references such as ``DF`` or ``pd.DataFrame`` are reused when
-        neither ``style`` nor ``import_as`` is specified. Otherwise a
-        ``from module import name`` statement is added as needed.
+        Existing references such as ``DF`` or ``pd.DataFrame`` are reused unless
+        ``enforce=True``. When a new import is needed, ``style`` and ``import_as``
+        select its form, defaulting to ``from module import name``.
 
         Args:
             module: Absolute module path containing the requested member.
             name: Name of the member to reference.
-            style: Enforce ``import module`` or ``from module import name``.
-                Specifying a style bypasses automatic reference selection.
-            import_as: Enforce an alias for the module with ``style="import"``,
+            style: Prefer ``import module`` or ``from module import name``.
+            import_as: Prefer an alias for the module with ``style="import"``,
                 or for the member otherwise. Defaults to ``import-from`` style.
+            enforce: Bypass existing references and require the selected import
+                style and alias. Defaults to False.
 
         Raises:
             UsageError: An option is invalid or the required name is already
@@ -293,7 +295,7 @@ customized_representation={result!r}
 
         value = getattr(importlib.import_module(module), name)
         namespace = {**self._global_vars, **self._local_vars}
-        if style is None and import_as is None:
+        if not enforce:
             missing = object()
             references = {}
             tree = self._snapshot_context.source.tree
