@@ -17,6 +17,7 @@ from types import FunctionType
 from typing import Any
 from typing import Dict
 from typing import NewType
+from typing import TypeVar
 
 from inline_snapshot._core._code_repr import HasRepr
 from inline_snapshot._core._code_repr import real_repr
@@ -42,6 +43,13 @@ class InlineSnapshotPlugin:
             math.isfinite(value.real) and math.isfinite(value.imag)
         ):
             return builder.create_call(HasRepr, [complex, real_repr(value)])
+
+    @customize
+    def typevar_handler(self, value, builder: Builder, local_vars, global_vars):
+        if isinstance(value, TypeVar):
+            for name, candidate in {**global_vars, **local_vars}.items():
+                if candidate is value:
+                    return builder.create_code(name)
 
     @customize
     def standard_handler(self, value, builder: Builder):
