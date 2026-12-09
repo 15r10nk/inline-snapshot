@@ -28,7 +28,7 @@ class InlineSnapshotDirtyEqualsPlugin:
         if is_dirty_equal(value) and builder._build_new_value:
 
             if isinstance(value, type):
-                return builder.create_imported_name("dirty_equals", value.__name__)
+                return builder.create_import_reference("dirty_equals", value.__name__)
             else:
 
                 args = [a for a in value._repr_args if a is not Omit]

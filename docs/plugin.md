@@ -380,11 +380,11 @@ def test_my_class():
 
 ## Reusing existing imports
 
-Use [`builder.create_imported_name(module, name)`][inline_snapshot.plugin.Builder.create_imported_name]
+Use [`builder.create_import_reference(module, name)`][inline_snapshot.plugin.Builder.create_import_reference]
 when a customization needs to reference an imported class, function, or other object.
 It returns a node that can be passed to methods such as `builder.create_call()`.
 
-For example, `builder.create_imported_name("pandas", "DataFrame")` adapts to imports
+For example, `builder.create_import_reference("pandas", "DataFrame")` adapts to imports
 visible at the snapshot:
 
 | Existing import | Generated reference |
@@ -409,7 +409,7 @@ applies to the imported name, using `import-from` style.
 
 Set `enforce=True` to require the selected style and alias even when a different
 matching import is visible. For example,
-`builder.create_imported_name("pandas", "DataFrame", style="import", import_as="pd", enforce=True)`
+`builder.create_import_reference("pandas", "DataFrame", style="import", import_as="pd", enforce=True)`
 requests `import pandas as pd` and generates `pd.DataFrame` even if `DataFrame`
 is already imported directly. With `enforce=False` (the default), that existing
 `DataFrame` reference would be reused.

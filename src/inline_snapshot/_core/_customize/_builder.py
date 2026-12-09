@@ -253,12 +253,12 @@ customized_representation={result!r}
                     assert False
         return import_vars
 
-    def create_imported_name(
+    def create_import_reference(
         self,
         module: str,
         name: str,
         *,
-        style: Literal["import", "import-from"] | None = None,
+        style: Literal["import", "import-from"] = "import-from",
         import_as: str | None = None,
         enforce: bool = False,
     ) -> Custom:
@@ -272,8 +272,9 @@ customized_representation={result!r}
             module: Absolute module path containing the requested member.
             name: Name of the member to reference.
             style: Prefer ``import module`` or ``from module import name``.
+                Defaults to ``import-from``.
             import_as: Prefer an alias for the module with ``style="import"``,
-                or for the member otherwise. Defaults to ``import-from`` style.
+                or for the member otherwise.
             enforce: Bypass existing references and require the selected import
                 style and alias. Defaults to False.
 
@@ -281,7 +282,7 @@ customized_representation={result!r}
             UsageError: An option is invalid or the required name is already
                 bound to a different value in the snapshot's scope.
         """
-        if style not in (None, "import", "import-from"):
+        if style not in ("import", "import-from"):
             raise UsageError("style must be 'import' or 'import-from'")
         for label, parts in (
             ("module", module.split(".")),

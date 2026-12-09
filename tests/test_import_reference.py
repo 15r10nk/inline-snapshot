@@ -26,7 +26,7 @@ from inline_snapshot.testing import Example
         ("import dirty_equals as de\n", 'float("nan")', "de.IsFloatNan", ""),
     ],
 )
-def test_builtin_handlers_imported_name(
+def test_builtin_handlers_import_reference(
     flag, original, existing, value, expression, added
 ):
     source = f"""\
@@ -50,7 +50,7 @@ def test_value():
 
 
 @pytest.fixture
-def imported_name_files():
+def import_reference_files():
     return {
         "import_target/__init__.py": "from .sub import Value\n",
         "import_target/sub.py": """\
@@ -181,10 +181,10 @@ def get_value():
         ),
     ],
 )
-def test_imported_name(
-    existing, options, added, expression, original, flag, imported_name_files
+def test_import_reference(
+    existing, options, added, expression, original, flag, import_reference_files
 ):
-    files = dict(imported_name_files)
+    files = dict(import_reference_files)
     files["conftest.py"] = f"""\
 from import_target.sub import Value
 from inline_snapshot.plugin import customize
@@ -193,7 +193,7 @@ from inline_snapshot.plugin import customize
 def handler(value, builder):
     if isinstance(value, Value):
         return builder.create_call(
-            builder.create_imported_name("import_target.sub", "Value", **{options!r}),
+            builder.create_import_reference("import_target.sub", "Value", **{options!r}),
             [value.data],
         )
 """
@@ -272,8 +272,10 @@ def test_value():
         ),
     ],
 )
-def test_imported_name_scope(existing, local, added, expression, imported_name_files):
-    files = dict(imported_name_files)
+def test_import_reference_scope(
+    existing, local, added, expression, import_reference_files
+):
+    files = dict(import_reference_files)
     files["conftest.py"] = """\
 from import_target.sub import Value
 from inline_snapshot.plugin import customize
@@ -281,7 +283,7 @@ from inline_snapshot.plugin import customize
 @customize
 def handler(value, builder):
     if isinstance(value, Value):
-        return builder.create_call(builder.create_imported_name("import_target.sub", "Value"), [value.data])
+        return builder.create_call(builder.create_import_reference("import_target.sub", "Value"), [value.data])
 """
     source = f"""\
 from inline_snapshot import snapshot
@@ -309,15 +311,16 @@ def test_value():
     "options, message",
     [
         ({"style": "invalid"}, "style must be 'import' or 'import-from'"),
+        ({"style": None}, "style must be 'import' or 'import-from'"),
         ({"module": "import_target..sub"}, "module must be a valid Python name"),
         ({"name": "not.valid"}, "name must be a valid Python name"),
         ({"import_as": "class"}, "import_as must be a valid Python name"),
         ({"import_as": ""}, "import_as must be a valid Python name"),
     ],
 )
-def test_imported_name_invalid_options(options, message, imported_name_files):
+def test_import_reference_invalid_options(options, message, import_reference_files):
     arguments = {"module": "import_target.sub", "name": "Value", **options}
-    files = dict(imported_name_files)
+    files = dict(import_reference_files)
     files["conftest.py"] = f"""\
 from import_target.sub import Value
 from inline_snapshot.plugin import customize
@@ -325,7 +328,7 @@ from inline_snapshot.plugin import customize
 @customize
 def handler(value, builder):
     if isinstance(value, Value):
-        return builder.create_imported_name(**{arguments!r})
+        return builder.create_import_reference(**{arguments!r})
 """
     files["tests/test_something.py"] = """\
 from inline_snapshot import snapshot
@@ -346,8 +349,8 @@ def test_value():
     "binding, options",
     [("Value", {}), ("import_target", {"style": "import"}), ("V", {"import_as": "V"})],
 )
-def test_imported_name_binding_conflict(binding, options, imported_name_files):
-    files = dict(imported_name_files)
+def test_import_reference_binding_conflict(binding, options, import_reference_files):
+    files = dict(import_reference_files)
     files["conftest.py"] = f"""\
 from import_target.sub import Value
 from inline_snapshot.plugin import customize
@@ -355,7 +358,7 @@ from inline_snapshot.plugin import customize
 @customize
 def handler(value, builder):
     if isinstance(value, Value):
-        return builder.create_imported_name("import_target.sub", "Value", **{options!r})
+        return builder.create_import_reference("import_target.sub", "Value", **{options!r})
 """
     files["tests/test_something.py"] = f"""\
 from inline_snapshot import snapshot
@@ -390,8 +393,10 @@ def test_value():
         ),
     ],
 )
-def test_create_code_aliased_imports(code, specification, added, imported_name_files):
-    files = dict(imported_name_files)
+def test_create_code_aliased_imports(
+    code, specification, added, import_reference_files
+):
+    files = dict(import_reference_files)
     files["conftest.py"] = f"""\
 from import_target.sub import Value
 from inline_snapshot.plugin import customize, Import, ImportFrom
