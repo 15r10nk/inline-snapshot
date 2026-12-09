@@ -378,6 +378,49 @@ def test_my_class():
 
 
 
+## Reusing existing imports
+
+Use [`builder.create_import_reference(module, name)`][inline_snapshot.plugin.Builder.create_import_reference]
+when a customization needs to reference an imported class, function, or other object.
+It returns a node that can be passed to methods such as `builder.create_call()`.
+
+For example, `builder.create_import_reference("pandas", "DataFrame")` adapts to imports
+visible at the snapshot:
+
+| Existing import | Generated reference |
+| --- | --- |
+| `import pandas as pd` | `pd.DataFrame` |
+| `from pandas import DataFrame as DF` | `DF` |
+| `import pandas` | `pandas.DataFrame` |
+| No matching import | `DataFrame`, adding `from pandas import DataFrame` |
+
+Directly imported names take precedence over module references. Local imports are
+also recognized, and references shadowed by another value are ignored. Ordinary
+assignments are not treated as imports.
+
+Specify `style="import"` to request `import pandas` and the reference
+`pandas.DataFrame`, or `style="import-from"` to request `from pandas import DataFrame`
+and the reference `DataFrame`. These options apply when no matching import is
+visible; existing references are reused by default.
+With `style="import", import_as="pd"`, the helper requests `import pandas as pd`.
+With `style="import-from", import_as="DF"`, it requests
+`from pandas import DataFrame as DF`. If only `import_as` is specified, the alias
+applies to the imported name, using `import-from` style.
+
+Set `enforce=True` to require the selected style and alias even when a different
+matching import is visible. For example,
+`builder.create_import_reference("pandas", "DataFrame", style="import", import_as="pd", enforce=True)`
+requests `import pandas as pd` and generates `pd.DataFrame` even if `DataFrame`
+is already imported directly. With `enforce=False` (the default), that existing
+`DataFrame` reference would be reused.
+
+Requested imports that already exist are not duplicated. If the required binding
+is occupied by a different value, the helper raises `UsageError`; choose another
+alias or import style to avoid the conflict.
+
+The lower-level `Import` and `ImportFrom` objects also accept an optional
+`asname` argument for use with `builder.create_code(..., imports=[...])`.
+
 ## Reference
 ::: inline_snapshot.plugin
     options:
