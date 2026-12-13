@@ -133,10 +133,9 @@ def ensure_import(
     for imp in sorted(
         imports, key=lambda imp: (imp.module, imp.name or "", imp.asname or "")
     ):
-        if (
-            not imp.exact
-            and imp.name is not None
-            and imp.module in (my_module_name, "builtins")
+        if imp.name is not None and (
+            (imp.module == my_module_name and imp.asname is None)
+            or (imp.module == "builtins" and not imp.exact)
         ):
             continue
         if imp.name is None:

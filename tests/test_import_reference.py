@@ -422,3 +422,43 @@ def test_value():
         ["--inline-snapshot=create"],
         changed_files={"tests/test_something.py": Is(expected)},
     ).run_inline(changed_files={})
+
+
+@pytest.mark.parametrize("enforce", [False, True])
+def test_import_reference_does_not_import_snapshot_module(enforce):
+    source = """\
+from dataclasses import dataclass
+from inline_snapshot import snapshot
+
+@dataclass
+class Value:
+    data: int
+
+def test_value():
+    assert Value(1) == snapshot()
+"""
+    Example(
+        {
+            "conftest.py": f"""\
+from inline_snapshot.plugin import customize
+
+@customize(tryfirst=True)
+def handler(value, builder):
+    if type(value).__name__ == "Value":
+        return builder.create_call(
+            builder.create_import_reference(type(value).__module__, "Value", enforce={enforce!r}),
+            [value.data],
+        )
+""",
+            "tests/test_something.py": source,
+        }
+    ).run_inline(
+        ["--inline-snapshot=create"],
+        changed_files={
+            "tests/test_something.py": Is(
+                source.replace("snapshot()", "snapshot(Value(1))")
+            )
+        },
+    ).run_pytest(
+        ["--inline-snapshot=disable"]
+    )
