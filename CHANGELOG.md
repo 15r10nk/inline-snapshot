@@ -1,4 +1,16 @@
 
+<a id='changelog-0.38.0'></a>
+# v0.38.0 — 2026-12-13
+
+## Added
+
+- Add `Builder.create_import_reference(module, name, *, style="import-from", import_as=None, enforce=False)` to reuse visible import aliases, with a preferred style and alias for new imports. Set `enforce=True` to require the selected import form instead of reusing existing references.
+- Support `asname` aliases in `Import` and `ImportFrom` customization helpers.
+
+## Fixed
+
+- Avoid comparing unmanaged `snapshot_arg()` values with parameter defaults when preparing source changes, preserving values captured by stateful equality matchers.
+
 <a id='changelog-0.37.1'></a>
 # v0.37.1 — 2026-12-06
 
