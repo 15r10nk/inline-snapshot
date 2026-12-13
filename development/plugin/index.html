@@ -997,6 +997,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reusing-existing-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing existing imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1091,6 +1102,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;create_external
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline_snapshot.plugin.Builder.create_import_reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;create_import_reference
       
     </span>
   </a>
@@ -2452,6 +2474,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reusing-existing-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusing existing imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2546,6 +2579,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;create_external
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inline_snapshot.plugin.Builder.create_import_reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;create_import_reference
       
     </span>
   </a>
@@ -3255,6 +3299,60 @@ What you can do now, instead of replacing <code>"some_other_secret"</code> with 
 <p>The <code>update</code> category is not enabled by default for <code>--inline-snapshot=review/report</code>.
 You can read <a href="../categories/#update">here</a> more about it.</p>
 </div>
+<h2 id="reusing-existing-imports">Reusing existing imports<a class="headerlink" href="#reusing-existing-imports" title="Permanent link">&para;</a></h2>
+<p>Use <a class="autorefs autorefs-internal" title="            create_import_reference(module, name, *, style='import-from', import_as=None, enforce=False)" href="#inline_snapshot.plugin.Builder.create_import_reference"><code>builder.create_import_reference(module, name)</code></a>
+when a customization needs to reference an imported class, function, or other object.
+It returns a node that can be passed to methods such as <code>builder.create_call()</code>.</p>
+<p>For example, <code>builder.create_import_reference("pandas", "DataFrame")</code> adapts to imports
+visible at the snapshot:</p>
+<table>
+<thead>
+<tr>
+<th>Existing import</th>
+<th>Generated reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import pandas as pd</code></td>
+<td><code>pd.DataFrame</code></td>
+</tr>
+<tr>
+<td><code>from pandas import DataFrame as DF</code></td>
+<td><code>DF</code></td>
+</tr>
+<tr>
+<td><code>import pandas</code></td>
+<td><code>pandas.DataFrame</code></td>
+</tr>
+<tr>
+<td>No matching import</td>
+<td><code>DataFrame</code>, adding <code>from pandas import DataFrame</code></td>
+</tr>
+</tbody>
+</table>
+<p>Directly imported names take precedence over module references. Local imports are
+also recognized, and references shadowed by another value are ignored. Ordinary
+assignments are not treated as imports.</p>
+<p>Specify <code>style="import"</code> to request <code>import pandas</code> and the reference
+<code>pandas.DataFrame</code>, or <code>style="import-from"</code> to request <code>from pandas import DataFrame</code>
+and the reference <code>DataFrame</code>. These options apply when no matching import is
+visible; existing references are reused by default.
+With <code>style="import", import_as="pd"</code>, the helper requests <code>import pandas as pd</code>.
+With <code>style="import-from", import_as="DF"</code>, it requests
+<code>from pandas import DataFrame as DF</code>. If only <code>import_as</code> is specified, the alias
+applies to the imported name, using <code>import-from</code> style.</p>
+<p>Set <code>enforce=True</code> to require the selected style and alias even when a different
+matching import is visible. For example,
+<code>builder.create_import_reference("pandas", "DataFrame", style="import", import_as="pd", enforce=True)</code>
+requests <code>import pandas as pd</code> and generates <code>pd.DataFrame</code> even if <code>DataFrame</code>
+is already imported directly. With <code>enforce=False</code> (the default), that existing
+<code>DataFrame</code> reference would be reused.</p>
+<p>Requested imports that already exist are not duplicated. If the required binding
+is occupied by a different value, the helper raises <code>UsageError</code>; choose another
+alias or import style to avoid the conflict.</p>
+<p>The lower-level <code>Import</code> and <code>ImportFrom</code> objects also accept an optional
+<code>asname</code> argument for use with <code>builder.create_code(..., imports=[...])</code>.</p>
 <h2 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
 
 
@@ -3509,6 +3607,149 @@ Dict keys and values don't have to be Custom nodes and are converted by inline-s
 <div class="doc doc-object doc-function">
 
 
+<h4 id="inline_snapshot.plugin.Builder.create_import_reference" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">create_import_reference</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s1">'import-from'</span><span class="p">,</span> <span class="n">import_as</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">enforce</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#inline_snapshot.plugin.Builder.create_import_reference" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reference a module member, reusing imports visible at the snapshot.</p>
+<p>Existing references such as <code>DF</code> or <code>pd.DataFrame</code> are reused unless
+<code>enforce=True</code>. When a new import is needed, <code>style</code> and <code>import_as</code>
+select its form, defaulting to <code>from module import name</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>module</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Absolute module path containing the requested member.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the member to reference.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>style</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" title="typing.Literal" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;import&#39;, &#39;import-from&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Prefer <code>import module</code> or <code>from module import name</code>.
+Defaults to <code>import-from</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;import-from&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>import_as</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Prefer an alias for the module with <code>style="import"</code>,
+or for the member otherwise.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>enforce</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bypass existing references and require the selected import
+style and alias. Defaults to False.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="inline_snapshot._core._exceptions.UsageError">UsageError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>An option is invalid or the required name is already
+bound to a different value in the snapshot's scope.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="inline_snapshot.plugin.Builder.create_list" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">create_list</span><span class="p">(</span><span class="n">value</span><span class="p">)</span></code>
 
@@ -3660,7 +3901,7 @@ They should only be returned in your customize function or used as arguments for
 
 
 
-        <p>Represents an import statement: <code>import module</code></p>
+        <p>Represents <code>import module</code>, optionally with an <code>asname</code> alias.</p>
 
 
 
@@ -3710,7 +3951,7 @@ They should only be returned in your customize function or used as arguments for
 
 
 
-        <p>Represents a from-import statement: <code>from module import name</code></p>
+        <p>Represents <code>from module import name</code>, optionally with an <code>asname</code> alias.</p>
 
 
 
