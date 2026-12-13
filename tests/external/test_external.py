@@ -8,15 +8,18 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from dirty_equals import IsStr
+from executing import Source
 
 from inline_snapshot import external
 from inline_snapshot import outsource
 from inline_snapshot import snapshot
+from inline_snapshot._core._change import RequiredImport
 from inline_snapshot._core._external._external import ExternalData
 from inline_snapshot._core._external._external_location import ExternalLocation
 from inline_snapshot._core._external._find_external import ensure_import
 from inline_snapshot._core._external._find_external import used_externals_in
 from inline_snapshot._core._global_state import snapshot_env
+from inline_snapshot._core._source_file import SourceFile
 from inline_snapshot.extra import raises
 from inline_snapshot.testing import Example
 
@@ -709,7 +712,14 @@ from os import getcwd
 """)
 
     with apply_changes() as recorder:
-        ensure_import(file, {"os": ["chdir", "environ"]}, set(), recorder)
+        ensure_import(
+            file,
+            [
+                RequiredImport("fix", SourceFile(Source.for_filename(file)), "os", name)
+                for name in ("chdir", "environ")
+            ],
+            recorder,
+        )
 
     assert file.read_text("utf-8") == snapshot("""\
 from os import environ
@@ -726,7 +736,15 @@ from os import environ # comment
 """)
 
     with apply_changes() as recorder:
-        ensure_import(file, {"os": ["chdir"]}, set(), recorder)
+        ensure_import(
+            file,
+            [
+                RequiredImport(
+                    "fix", SourceFile(Source.for_filename(file)), "os", "chdir"
+                )
+            ],
+            recorder,
+        )
 
     assert file.read_text("utf-8") == snapshot("""\
 from os import environ # comment
@@ -743,7 +761,15 @@ from __future__ import annotations
 """)
 
     with apply_changes() as recorder:
-        ensure_import(file, {"os": ["chdir"]}, set(), recorder)
+        ensure_import(
+            file,
+            [
+                RequiredImport(
+                    "fix", SourceFile(Source.for_filename(file)), "os", "chdir"
+                )
+            ],
+            recorder,
+        )
 
     assert file.read_text("utf-8") == snapshot("""\
 ''' docstring '''

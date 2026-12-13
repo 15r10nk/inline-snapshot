@@ -272,12 +272,7 @@ def apply_all(all_changes: list[ChangeBase], recorder: ChangeRecorder):
     )
     sources: dict[EnhancedAST, SourceFile] = {}
 
-    # file -> module -> names
-    imports_by_file: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
-    module_imports_by_file: dict[str, set] = defaultdict(set)
-    exact_imports_by_file: dict[str, set[tuple[str, str | None, str | None]]] = (
-        defaultdict(set)
-    )
+    imports_by_file: dict[str, list[RequiredImport]] = defaultdict(list)
 
     for change in all_changes:
         if isinstance(change, Delete):
@@ -292,29 +287,12 @@ def apply_all(all_changes: list[ChangeBase], recorder: ChangeRecorder):
             by_parent[node].append(change)
             sources[node] = change.file
         elif isinstance(change, RequiredImport):
-            if change.exact:
-                exact_imports_by_file[change.file.filename].add(
-                    (change.module, change.name, change.asname)
-                )
-            elif change.name:
-                imports_by_file[change.file.filename][change.module].add(change.name)
-            else:
-                module_imports_by_file[change.file.filename].add(change.module)
+            imports_by_file[change.file.filename].append(change)
         else:
             change.apply(recorder)
 
-    for filename in (
-        set(imports_by_file) | set(module_imports_by_file) | set(exact_imports_by_file)
-    ):
-        imports = imports_by_file.get(filename, defaultdict(set))
-        module_imports = module_imports_by_file.get(filename, set())
-        ensure_import(
-            filename,
-            imports,
-            module_imports,
-            recorder,
-            exact_imports=exact_imports_by_file.get(filename, set()),
-        )
+    for filename, imports in imports_by_file.items():
+        ensure_import(filename, imports, recorder)
 
     for parent, changes in by_parent.items():
         source = sources[parent]

@@ -2,12 +2,9 @@ import ast
 import os
 from dataclasses import replace
 from pathlib import Path
-from typing import AbstractSet
-from typing import Dict
+from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
-from typing import Set
-from typing import Tuple
 from typing import Union
 
 from executing import Source
@@ -17,6 +14,9 @@ from inline_snapshot._core._external._external_location import ExternalLocation
 from .._rewrite_code import ChangeRecorder
 from .._rewrite_code import end_of
 from .._rewrite_code import start_of
+
+if TYPE_CHECKING:
+    from inline_snapshot._core._change import RequiredImport
 
 
 def contains_import(tree, module, name, asname=None):
@@ -117,11 +117,8 @@ def module_name_of(filename: Union[str, os.PathLike]) -> Optional[str]:
 
 def ensure_import(
     filename,
-    imports: Dict[str, Set[str]],
-    module_imports: Set[str],
+    imports: List["RequiredImport"],
     recorder: ChangeRecorder,
-    *,
-    exact_imports: AbstractSet[Tuple[str, Optional[str], Optional[str]]] = frozenset(),
 ):
     source = Source.for_filename(filename)
 
@@ -132,37 +129,30 @@ def ensure_import(
 
     my_module_name = module_name_of(filename)
 
-    code = ""
-    for module, names in imports.items():
-        if module == my_module_name:
-            continue
-        if module == "builtins":
-            continue
-        for name in sorted(names):
-            if not contains_import(tree, module, name):
-                code += f"from {module} import {name}\n"
-
-    for module in sorted(module_imports):
-        if not contains_module_import(tree, module):
-            code += f"import {module}\n"
-
-    for module, imported_name, asname in sorted(
-        exact_imports, key=lambda imp: (imp[0], imp[1] or "", imp[2] or "")
+    statements: dict[str, None] = {}
+    for imp in sorted(
+        imports, key=lambda imp: (imp.module, imp.name or "", imp.asname or "")
     ):
-        if imported_name is None:
-            if contains_module_import(tree, module, asname):
+        if (
+            not imp.exact
+            and imp.name is not None
+            and imp.module in (my_module_name, "builtins")
+        ):
+            continue
+        if imp.name is None:
+            if contains_module_import(tree, imp.module, imp.asname):
                 continue
-            statement = f"import {module}"
+            statement = f"import {imp.module}"
         else:
-            if contains_import(tree, module, imported_name, asname):
+            if contains_import(tree, imp.module, imp.name, imp.asname):
                 continue
-            statement = f"from {module} import {imported_name}"
-        if asname is not None:
-            statement += f" as {asname}"
-        code += statement + "\n"
+            statement = f"from {imp.module} import {imp.name}"
+        if imp.asname is not None:
+            statement += f" as {imp.asname}"
+        # Different snapshot customizations can request the same import.
+        statements[statement] = None
 
-    # Different snapshot customizations can request the same import.
-    code = "".join(dict.fromkeys(code.splitlines(keepends=True)))
+    code = "".join(statement + "\n" for statement in statements)
 
     assert isinstance(tree, ast.Module)
 
