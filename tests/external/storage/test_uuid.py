@@ -29,7 +29,9 @@ def test_a():
 """,
             }
         ),
-    ).replace("test_a", "test_b").run_inline()
+    ).replace(
+        "test_a", "test_b"
+    ).run_inline()
 
 
 def test_uuid_move_test_file():

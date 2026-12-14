@@ -87,9 +87,6 @@ def test_fix_dict_with_non_literal_keys():
     )
 
 
-@pytest.mark.skipif(
-    sys.version_info < (3, 8), reason="dirty equals has dropped the 3.7 support"
-)
 def test_no_update_for_dirty_equals():
     check_update(
         """\

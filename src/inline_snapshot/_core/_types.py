@@ -55,7 +55,7 @@ class Snapshot(Protocol[T]):
         value,
         *,
         value_repr: Optional[Snapshot[str]] = None,
-        length: Optional[Snapshot[int]] = None
+        length: Optional[Snapshot[int]] = None,
     ):
         if value_repr is not None:
             assert repr(value) == value_repr

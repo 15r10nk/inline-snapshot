@@ -34,7 +34,9 @@ def test_a():
 """,
             }
         ),
-    ).replace('"value"', '"new_value"').run_inline(
+    ).replace(
+        '"value"', '"new_value"'
+    ).run_inline(
         ["--inline-snapshot=disable"],
         changed_files=snapshot({}),
         raises=snapshot("AssertionError"),

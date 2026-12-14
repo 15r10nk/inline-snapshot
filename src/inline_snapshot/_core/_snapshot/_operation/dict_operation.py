@@ -46,7 +46,7 @@ class DictOperation(SnapshotOperation):
             child_node = None
             if value._ast_node is not None:
                 assert isinstance(value._ast_node, ast.Dict)
-                old_keys = [k for k in old_value.keys()]
+                old_keys = [*old_value.keys()]
                 if index in old_keys:
                     pos = old_keys.index(index)
                     child_node = value._ast_node.values[pos]

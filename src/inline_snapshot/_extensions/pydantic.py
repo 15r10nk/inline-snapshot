@@ -8,7 +8,9 @@ from inline_snapshot._core.plugin._spec import customize
 
 if pydantic.version.VERSION.startswith("1."):
     # pydantic v1
-    from pydantic.fields import Undefined as PydanticUndefined  # type: ignore[attr-defined,no-redef]
+    from pydantic.fields import (  # type: ignore[attr-defined,no-redef]
+        Undefined as PydanticUndefined,
+    )
 
     def get_fields(value):
         return value.__fields__
