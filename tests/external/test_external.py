@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from dirty_equals import AnyThing
 from dirty_equals import IsStr
 from executing import Source
 
@@ -1138,6 +1139,22 @@ E           inline_snapshot._core._exceptions.UsageError: cannot load external o
         report=snapshot(""),
         returncode=1,
         outcomes={"failed": 1},
+    )
+
+
+def test_external_create_does_not_report_missing_value():
+    # regression test for https://github.com/15r10nk/inline-snapshot/issues/314
+
+    Example("""
+from inline_snapshot import external
+
+def test_a():
+    assert "hello" == external()
+""").run_pytest(
+        ["--inline-snapshot=create"],
+        changed_files=AnyThing(),
+        returncode=0,
+        outcomes={"passed": 1},
     )
 
 
