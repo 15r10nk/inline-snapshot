@@ -39,7 +39,7 @@ def test_typevar():
             )
         },
         context_managers=[without_pydantic],
-    ).run_inline(changed_files={}, context_managers=[without_pydantic])
+    ).run_inline(context_managers=[without_pydantic])
 
 
 def test_typevar_without_visible_reference_uses_custom_handler():
@@ -76,9 +76,7 @@ from inline_snapshot import snapshot
 def test_typevar():
     assert typevars.T == snapshot(typevars.T)
 """}),
-    ).run_inline(
-        changed_files={}
-    )
+    ).run_inline()
 
 
 @pytest.mark.parametrize(

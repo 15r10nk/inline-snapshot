@@ -316,9 +316,7 @@ def test_generic():
                 source.replace("snapshot()", f"snapshot({expected})")
             )
         },
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
 
 
 def test_pydantic_generic_local_alias(generic_model_import):
@@ -344,9 +342,7 @@ def test_generic():
                 source.replace("snapshot()", "snapshot(IntC(a=5))")
             )
         },
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
 
 
 def test_pydantic_generic_update_origin(generic_model_import):
@@ -370,7 +366,7 @@ def test_generic():
                 source.replace("snapshot(C(a=5))", "snapshot(C[int](a=5))")
             )
         },
-    ).run_inline(changed_files={})
+    ).run_inline()
 
 
 @pytest.mark.parametrize(
@@ -417,9 +413,7 @@ def test_generic():
                 source.replace("snapshot()", f"snapshot({expression})")
             )
         },
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
 
 
 @pytest.mark.parametrize(
@@ -453,6 +447,4 @@ def test_generic():
                 source.replace("snapshot()", f"snapshot({expression})")
             )
         },
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
