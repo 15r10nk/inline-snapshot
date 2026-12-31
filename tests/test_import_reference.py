@@ -44,9 +44,7 @@ def test_value():
     Example(source).run_inline(
         [f"--inline-snapshot={flag}"],
         changed_files={"tests/test_something.py": Is(expected)},
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
 
 
 @pytest.fixture
@@ -217,9 +215,7 @@ def test_value():
     Example(files).run_inline(
         [f"--inline-snapshot={flag}"],
         changed_files={"tests/test_something.py": Is(expected)},
-    ).run_inline(changed_files={}).run_inline(
-        ["--inline-snapshot=disable"], reported_categories=set()
-    )
+    ).run_inline().run_inline(["--inline-snapshot=disable"], reported_categories=set())
 
 
 @pytest.mark.parametrize(
@@ -341,7 +337,6 @@ def test_value():
         ["--inline-snapshot=create"],
         raises=Is(f"UsageError: {message}"),
         reported_categories=set(),
-        changed_files={},
     )
 
 
@@ -374,7 +369,6 @@ def test_value():
             f"UsageError: cannot import 'import_target.sub': {binding!r} is already bound to a different value"
         ),
         reported_categories=set(),
-        changed_files={},
     )
 
 
@@ -421,7 +415,7 @@ def test_value():
     Example(files).run_inline(
         ["--inline-snapshot=create"],
         changed_files={"tests/test_something.py": Is(expected)},
-    ).run_inline(changed_files={})
+    ).run_inline()
 
 
 @pytest.mark.parametrize("enforce", [False, True])

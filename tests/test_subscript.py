@@ -207,8 +207,6 @@ def handler(value, builder):
                 source.replace("snapshot()", f"snapshot({expected})")
             )
         },
-    ).run_inline(
-        changed_files={}
-    ).run_inline(
+    ).run_inline().run_inline(
         ["--inline-snapshot=disable"], reported_categories=set()
     )
